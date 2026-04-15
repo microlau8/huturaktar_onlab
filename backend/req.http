@@ -1,0 +1,13 @@
+POST http://localhost:8080/api/product
+Content-Type: application/json
+
+{
+  "name": "TestTermek2",
+  "quantity": 1,
+  "unitOfMeasure": "DB"
+}
+
+###
+### GET request to example server
+GET localhost:8080/api/product/all
+###

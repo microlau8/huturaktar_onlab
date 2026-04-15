@@ -1,23 +1,18 @@
 package hutu.raktar.backend.model;
 
-
 import jakarta.persistence.*;
 import lombok.Data;
 
-@Table(name = "TERMEK")
+@Entity
 @Data
 public class Product {
-
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "NEV")
+    @Column(nullable = false)
     private String name;
 
-    @Column(name = "MERTEKEGYSEG")
-    private UnitOfMeasure unitOfMeasure;
-
-    @Column(name = "MENNYISEG")
-    private int quantity;
+    @Column(nullable = false)
+    private String unit;
 }
