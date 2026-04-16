@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/fridge-items")
@@ -21,8 +22,19 @@ public class FridgeController {
     }
 
     @PostMapping
-    public FridgeItem addFridgeItem(@RequestBody FridgeItem item) {
-        return fridgeItemRepository.save(item);
+    public FridgeItem addOrUpdateFridgeItem(@RequestBody FridgeItem incomingItem) {
+        Long productId = incomingItem.getProduct().getId();
+        Optional<FridgeItem> existingItemOpt = fridgeItemRepository.findByProductId(productId);
+
+        if (existingItemOpt.isPresent()) {
+            FridgeItem existingItem = existingItemOpt.get();
+            Double newQuantity = existingItem.getQuantity() + incomingItem.getQuantity();
+            existingItem.setQuantity(newQuantity);
+
+            return fridgeItemRepository.save(existingItem);
+        } else {
+            return fridgeItemRepository.save(incomingItem);
+        }
     }
 
     @DeleteMapping("/{id}")
