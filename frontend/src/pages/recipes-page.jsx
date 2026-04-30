@@ -1,19 +1,19 @@
-import {Trash2Icon,PlusIcon, XIcon, SaveIcon} from 'lucide-react';
-import { useState } from 'react';
+import {Trash2Icon, PlusIcon, XIcon, SaveIcon, SparklesIcon} from 'lucide-react';
+import {useState} from 'react';
 import {BACKEND_URL} from "../utils/constans.js";
 
-export default function RecipesPage({ recipes = [], refreshData, products = [] }) {
+export default function RecipesPage({recipes = [], refreshData, products = []}) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [recipeName, setRecipeName] = useState('');
     const [ingredients, setIngredients] = useState([]);
     const handleOpenModal = () => {
         setRecipeName('');
-        setIngredients([{ productId: '', quantity: '' }]);
+        setIngredients([{productId: '', quantity: ''}]);
         setIsModalOpen(true);
     };
 
     const handleAddIngredientRow = () => {
-        setIngredients([...ingredients, { productId: '', quantity: '' }]);
+        setIngredients([...ingredients, {productId: '', quantity: ''}]);
     };
     const handleIngredientChange = (index, field, value) => {
         const updatedIngredients = [...ingredients];
@@ -40,7 +40,7 @@ export default function RecipesPage({ recipes = [], refreshData, products = [] }
         const payload = {
             name: recipeName,
             ingredients: validIngredients.map(ing => ({
-                product: { id: parseInt(ing.productId) },
+                product: {id: parseInt(ing.productId)},
                 quantity: parseFloat(ing.quantity)
             }))
         };
@@ -48,7 +48,7 @@ export default function RecipesPage({ recipes = [], refreshData, products = [] }
         try {
             const response = await fetch(`${BACKEND_URL}/recipes`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(payload)
             });
 
@@ -80,15 +80,16 @@ export default function RecipesPage({ recipes = [], refreshData, products = [] }
         }
     };
 
+
     return (
         <div className="bg-white p-6 rounded-lg shadow relative">
             <div className="flex justify-between items-center mb-6 border-b pb-2">
-                <h2 className="text-2xl font-bold">Receptek</h2>
+                <h2 className="text-2xl font-bold">Saját receptek</h2>
                 <button
                     onClick={handleOpenModal}
-                    className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 flex items-center gap-2"
+                    className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 flex items-center gap-2"
                 >
-                    <PlusIcon size={20} /> Új recept
+                    <PlusIcon size={20}/> Új recept
                 </button>
             </div>
 
@@ -96,8 +97,9 @@ export default function RecipesPage({ recipes = [], refreshData, products = [] }
                 {recipes.map(recipe => (
                     <div key={recipe.id} className="border p-5 rounded shadow-sm hover:shadow-md transition">
                         <div className="flex justify-between items-start mb-4">
-                            <h3 className="text-xl font-bold text-purple-700">{recipe.name}</h3>
-                            <button onClick={() => handleDelete(recipe.id)} className="text-red-500 hover:bg-red-50 p-2 rounded transition">
+                            <h3 className="text-xl font-bold text-indigo-600">{recipe.name}</h3>
+                            <button onClick={() => handleDelete(recipe.id)}
+                                    className="text-red-500 hover:bg-red-50 p-2 rounded transition">
                                 <Trash2Icon size={20}/>
                             </button>
                         </div>
@@ -108,7 +110,8 @@ export default function RecipesPage({ recipes = [], refreshData, products = [] }
                                 const product = products.find(p => p.id === ing.product.id);
                                 return (
                                     <li key={idx}>
-                                        <span className="font-medium">{product ? product.name : 'Ismeretlen termék'}</span>
+                                        <span
+                                            className="font-medium">{product ? product.name : 'Ismeretlen termék'}</span>
                                         {' - '}
                                         {ing.quantity} {product ? product.unit : ''}
                                     </li>
@@ -123,12 +126,13 @@ export default function RecipesPage({ recipes = [], refreshData, products = [] }
             </div>
             {isModalOpen && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+                    <div
+                        className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
 
                         <div className="p-6 border-b flex justify-between items-center bg-gray-50">
                             <h3 className="text-xl font-bold text-gray-800">Új recept felvétele</h3>
                             <button onClick={() => setIsModalOpen(false)} className="text-gray-500 hover:text-red-500">
-                                <XIcon size={24} />
+                                <XIcon size={24}/>
                             </button>
                         </div>
 
@@ -147,45 +151,54 @@ export default function RecipesPage({ recipes = [], refreshData, products = [] }
                             <div className="mb-4">
                                 <label className="block text-sm font-medium text-gray-700 mb-2">Hozzávalók</label>
                                 <div className="space-y-3">
-                                    {ingredients.map((ing, index) => (
-                                        <div key={index} className="flex gap-3 items-center bg-gray-50 p-3 rounded border">
-                                            <select
-                                                className="border p-2 rounded flex-1 bg-white"
-                                                value={ing.productId}
-                                                onChange={(e) => handleIngredientChange(index, 'productId', e.target.value)}
-                                            >
-                                                <option value="">-- Válassz --</option>
-                                                {products.map(p => (
-                                                    <option key={p.id} value={p.id}>{p.name}</option>
-                                                ))}
-                                            </select>
+                                    {ingredients.map((ing, index) => {
+                                        const selectedProd = products.find(p => p.id === parseInt(ing.productId));
+                                        const unit = selectedProd ? selectedProd.unit : '';
+                                        return (
+                                            <div key={index}
+                                                 className="flex gap-3 items-center bg-gray-50 p-3 rounded border">
+                                                <select
+                                                    className="border p-2 rounded flex-1 bg-white"
+                                                    value={ing.productId}
+                                                    onChange={(e) => handleIngredientChange(index, 'productId', e.target.value)}
+                                                >
+                                                    <option value="">-- Válassz --</option>
+                                                    {products.map(p => (
+                                                        <option key={p.id} value={p.id}>{p.name}</option>
+                                                    ))}
+                                                </select>
+                                                <div className="flex items-center gap-2">
+                                                    <input
+                                                        type="number"
+                                                        step="0.1"
+                                                        min="0.1"
+                                                        placeholder="Menny."
+                                                        className="border p-2 rounded w-24"
+                                                        value={ing.quantity}
+                                                        onChange={(e) => handleIngredientChange(index, 'quantity', e.target.value)}
+                                                    />
+                                                    <span className="text-gray-600 font-medium w-10 truncate">
+                                                        {unit}
+                                                    </span>
+                                                </div>
 
-                                            <input
-                                                type="number"
-                                                step="0.1"
-                                                min="0.1"
-                                                placeholder="Menny."
-                                                className="border p-2 rounded w-24"
-                                                value={ing.quantity}
-                                                onChange={(e) => handleIngredientChange(index, 'quantity', e.target.value)}
-                                            />
-
-                                            <button
-                                                onClick={() => handleRemoveIngredientRow(index)}
-                                                className="text-red-500 hover:text-red-700 p-2"
-                                                title="Sor törlése"
-                                            >
-                                                <XIcon size={20} />
-                                            </button>
-                                        </div>
-                                    ))}
+                                                <button
+                                                    onClick={() => handleRemoveIngredientRow(index)}
+                                                    className="text-red-500 hover:text-red-700 p-2"
+                                                    title="Sor törlése"
+                                                >
+                                                    <XIcon size={20}/>
+                                                </button>
+                                            </div>
+                                        );
+                                    })}
                                 </div>
 
                                 <button
                                     onClick={handleAddIngredientRow}
-                                    className="mt-4 text-sm text-purple-600 font-semibold hover:text-purple-800 flex items-center gap-1"
+                                    className="mt-4 text-sm text-indigo-600 font-semibold hover:text-indigo-800 flex items-center gap-1"
                                 >
-                                    <PlusIcon size={16} /> Új hozzávaló sor
+                                    <PlusIcon size={16}/> Új hozzávaló sor
                                 </button>
                             </div>
                         </div>
@@ -199,9 +212,9 @@ export default function RecipesPage({ recipes = [], refreshData, products = [] }
                             </button>
                             <button
                                 onClick={handleSaveRecipe}
-                                className="bg-purple-600 text-white px-6 py-2 rounded hover:bg-purple-700 flex items-center gap-2 font-medium shadow-sm"
+                                className="bg-indigo-600 text-white px-6 py-2 rounded hover:bg-indigo-800 flex items-center gap-2 font-medium shadow-sm"
                             >
-                                <SaveIcon size={20} /> Mentés
+                                <SaveIcon size={20}/> Mentés
                             </button>
                         </div>
 

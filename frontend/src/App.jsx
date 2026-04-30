@@ -43,7 +43,7 @@ function App() {
     return (
         <Router>
             <div className="min-h-screen flex flex-col font-sans text-gray-800">
-                <nav className="bg-blue-600 text-white shadow-md">
+                <nav className="bg-orange-600 text-white shadow-md">
                     <div className="max-w-5xl mx-auto px-4 py-4 flex gap-6 items-center">
                         <h1 className="text-xl font-bold mr-4">Smart Fridge</h1>
                         <Link to="/" className="flex items-center gap-2 hover:text-blue-200">
@@ -64,7 +64,7 @@ function App() {
                                element={<FridgePage items={fridgeItems} refreshData={fetchData} products={products}/>}/>
                         <Route path="/recipes" element={<RecipesPage recipes={recipes} recommended={recommendedRecipes}
                                                                      refreshData={fetchData} products={products}/>}/>
-                        <Route path="/products" element={<ProductsPage products={products} refreshData={fetchData}/>}/>
+                        <Route path="/products" element={<ProductsPage products={products} refreshData={fetchData} fridgeItems={fridgeItems} recipes={recipes}/>}/>
                     </Routes>
                 </main>
             </div>

@@ -1,6 +1,57 @@
 import {useState} from 'react';
-import {Trash2Icon, PlusIcon} from 'lucide-react';
+import {Trash2Icon, PlusIcon, MinusIcon} from 'lucide-react';
 import {BACKEND_URL} from "../utils/constans.js";
+
+function FridgeListItem({ item, product, handleDelete, handleDecrease }) {
+    const [removeQty, setRemoveQty] = useState(0);
+
+    const onDecreaseClick = () => {
+        const val = parseFloat(removeQty);
+        if (val > 0 && val <= item.quantity) {
+            handleDecrease(item, val);
+            setRemoveQty(0);
+        }
+    };
+
+    return (
+        <li className="flex flex-col sm:flex-row sm:justify-between sm:items-center p-4 hover:bg-gray-50 gap-4">
+            <div>
+                <span className="font-semibold text-lg">{product.name}</span>
+                <span className="text-gray-600 ml-4 bg-gray-200 px-2 py-1 rounded text-sm">
+                    Készlet: {item.quantity} {product.unit}
+                </span>
+            </div>
+            <div className="flex items-center gap-4">
+
+                <div className="flex items-center gap-2 bg-white border p-1 rounded border-orange-200">
+                    <input
+                        type="number"
+                        step="0.1"
+                        min="0"
+                        max={item.quantity}
+                        value={removeQty}
+                        onChange={(e) => setRemoveQty(e.target.value)}
+                        className="w-16 outline-none text-center bg-transparent"
+                    />
+                    <button
+                        onClick={onDecreaseClick}
+                        disabled={removeQty <= 0 || removeQty > item.quantity}
+                        className="bg-orange-500 text-white px-2 py-1 rounded hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1 text-sm transition"
+                        title="Kivétel a hűtőből"
+                    >
+                        <MinusIcon size={16}/> Kivétel
+                    </button>
+                </div>
+
+                <button onClick={() => handleDelete(item.id)}
+                        className="text-red-500 hover:bg-red-50 p-2 rounded transition"
+                        title="Teljes törlés">
+                    <Trash2Icon size={20}/>
+                </button>
+            </div>
+        </li>
+    );
+}
 
 export default function FridgePage({ items = [], refreshData, products = [] }) {
     const [selectedProduct, setSelectedProduct] = useState('');
@@ -55,6 +106,34 @@ export default function FridgePage({ items = [], refreshData, products = [] }) {
             console.error("Hálózati hiba törléskor:", error);
         }
     };
+    const handleDecrease = async (item, decreaseQty) => {
+        if (decreaseQty === item.quantity) {
+            await handleDelete(item.id);
+            return;
+        }
+        const productObj = item.product || products.find(p => p.id === item.productId);
+        const payload = {
+            product: productObj,
+            quantity: -decreaseQty
+        };
+        try {
+            const response = await fetch(`${BACKEND_URL}/fridge-items`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                refreshData();
+            } else {
+                alert("Szerver hiba a csökkentés során!");
+            }
+        } catch (error) {
+            console.error("Hálózati hiba csökkentéskor:", error);
+        }
+    };
+    const activeProduct = products.find(p => p.id === parseInt(selectedProduct));
+    const activeUnit = activeProduct ? activeProduct.unit : '';
     return (
         <div className="bg-white p-6 rounded-lg shadow">
             <h2 className="text-2xl font-bold mb-6 border-b pb-2">Hűtő tartalma</h2>
@@ -70,17 +149,22 @@ export default function FridgePage({ items = [], refreshData, products = [] }) {
                         <option key={p.id} value={p.id}>{p.name}</option>
                     ))}
                 </select>
-                <input
-                    type="number"
-                    step="0.1"
-                    min="0"
-                    placeholder="Mennyiség"
-                    className="border p-2 rounded w-32"
-                    value={quantity}
-                    onChange={(e) => setQuantity(e.target.value)}
-                />
+                <div className="flex items-center gap-2">
+                    <input
+                        type="number"
+                        step="0.1"
+                        min="0.1"
+                        placeholder="Mennyiség"
+                        className="border p-2 rounded w-32"
+                        value={quantity}
+                        onChange={(e) => setQuantity(e.target.value)}
+                    />
+                    <span className="text-gray-600 font-medium w-12">
+                        {activeUnit}
+                    </span>
+                </div>
                 <button type="submit"
-                        className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 flex items-center gap-2">
+                        className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 flex items-center gap-2">
                     <PlusIcon size={20}/> Hozzáad
                 </button>
             </form>
@@ -96,18 +180,13 @@ export default function FridgePage({ items = [], refreshData, products = [] }) {
                         if (!product) return null;
 
                         return (
-                            <li key={item.id} className="flex justify-between items-center p-4 hover:bg-gray-50">
-                                <div>
-                                    <span className="font-semibold text-lg">{product.name}</span>
-                                    <span className="text-gray-600 ml-4 bg-gray-200 px-2 py-1 rounded text-sm">
-                                        Készlet: {item.quantity} {product.unit}
-                                    </span>
-                                </div>
-                                <button onClick={() => handleDelete(item.id)}
-                                        className="text-red-500 hover:bg-red-50 p-2 rounded transition">
-                                    <Trash2Icon size={20}/>
-                                </button>
-                            </li>
+                            <FridgeListItem
+                                key={item.id}
+                                item={item}
+                                product={product}
+                                handleDelete={handleDelete}
+                                handleDecrease={handleDecrease}
+                            />
                         );
                     })}
                 </ul>
